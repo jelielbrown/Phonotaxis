@@ -5,6 +5,7 @@ from .model import PhonotaxisModel
 from .tokenizer import PhonemeTokenizer
 from .dataset import load_dictionary
 from .training_data import collect_pronunciations
+from .ipa import arpabet_to_ipa, get_stress_pattern
 
 def load_model(checkpoint_path="models/phonotaxis_en.pt"):
     checkpoint = torch.load(
@@ -138,7 +139,18 @@ def main():
     print()
 
     for index, pronunciation in enumerate(words, 1):
-        print(str(index) + ".", " ".join(pronunciation))
+        ipa = arpabet_to_ipa(pronunciation)
+        stress = get_stress_pattern(pronunciation)
+        stress_string = "-".join(
+            str(value) for value in stress
+        )
+
+        if not stress_string:
+            stress_string = "none"
+        
+        print(str(index) + ".", ipa)
+        print("    ARPAbet:", " ".join(pronunciation))
+        print("    Stress:", stress_string)
 
     print("\nGenerated sequences:", len(words))
 

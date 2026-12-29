@@ -1,4 +1,6 @@
-
+# Author note: this module converts generated phonemes into
+# the International Phonetic Alphabet (IPA), standardly used
+# by linguists.
 CONSONANTS = {
     "B": "b",
     "CH": "tʃ",
@@ -46,3 +48,28 @@ VOWELS = {
 
 def arpabet_to_ipa(pronunciation):
     symbols = []
+
+    for phoneme in pronunciation:
+        if phoneme in CONSONANTS:
+            symbols.append(CONSONANTS[phoneme])
+        elif phoneme == "AH0":
+            symbols.append("ə")
+        elif phoneme == "ER0":
+            symbols.append("ɚ")
+        elif (
+            phoneme[:-1] in VOWELS and phoneme[-1:] in ("0", "1", "2")
+        ):
+            symbols.append(VOWELS[phoneme[:-1]])
+        else:
+            raise ValueError("Unknown phoneme: " + phoneme)
+    return "/" + "".join(symbols) + "/"
+
+def get_stress_pattern(pronunciation):
+    stress = []
+
+    for phoneme in pronunciation:
+        if (
+            phoneme[:-1] in VOWELS and phoneme[-1:] in ("0", "1", "2")
+        ):
+            stress.append(int(phoneme[-1]))
+    return stress
